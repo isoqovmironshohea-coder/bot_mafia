@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roma Mafia — Famiglia</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0708;
+      --bg-card: #150e0f;
+      --bg-card-2: #1b1113;
+      --gold: #d4af53;
+      --gold-bright: #f1cf78;
+      --gold-dim: rgba(212, 175, 83, 0.22);
+      --crimson: #8f141e;
+      --crimson-bright: #b71c28;
+      --text-main: #f4ece4;
+      --text-muted: #9e8f85;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #2a0c12 0%, #0b0708 55%, #060405 100%);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 30% at 50% 0%, rgba(143, 20, 30, 0.22), transparent 70%),
+        linear-gradient(180deg, #130b0c 0%, #0d0809 100%);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 83, 0.1);
+      padding-bottom: 92px;
+    }
+
+    .noir-card {
+      background: linear-gradient(165deg, rgba(28, 18, 19, 0.95) 0%, rgba(17, 11, 12, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 83, 0.18);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 226, 158, 0.05);
+    }
+
+    .noir-card-interactive {
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .noir-card-interactive:hover {
+      border-color: rgba(212, 175, 83, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(212, 175, 83, 0.08);
+    }
+    .noir-card-interactive:active {
+      transform: scale(0.98);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #a61924 0%, #740d15 100%);
+      border: 1px solid rgba(255, 130, 140, 0.24);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(143, 20, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-crimson:hover { filter: brightness(1.1); }
+    .btn-crimson:active { transform: scale(0.97); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #e7c670 0%, #b58d34 100%);
+      border: 1px solid rgba(255, 240, 190, 0.45);
+      color: #191108;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 22px rgba(212, 175, 83, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.07); }
+    .btn-gold:active { transform: scale(0.97); }
+
+    .stamp-maxfiy {
+      border: 2px solid rgba(196, 36, 48, 0.72);
+      color: rgba(215, 55, 68, 0.88);
+      transform: rotate(9deg);
+      box-shadow: inset 0 0 8px rgba(196, 36, 48, 0.2);
+      letter-spacing: 0.18em;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 420px;
+      background: rgba(16, 10, 11, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 83, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active {
+      background: linear-gradient(180deg, rgba(143, 20, 30, 0.42) 0%, rgba(74, 10, 16, 0.35) 100%);
+      color: var(--gold-bright);
+      box-shadow: inset 0 1px 0 rgba(212, 175, 83, 0.25);
+    }
+
+    .subtab-bar {
+      background: rgba(18, 11, 12, 0.9);
+      border: 1px solid rgba(212, 175, 83, 0.18);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .subtab-btn.active {
+      background: linear-gradient(180deg, #8b131c 0%, #5e0b11 100%);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(143, 20, 30, 0.45);
+    }
+
+    .bonus-chip-active {
+      background: radial-gradient(circle, #c81d2a 0%, #7d0f18 100%);
+      border: 2px dashed #ff949d;
+      box-shadow: 0 0 16px rgba(200, 29, 42, 0.7);
+      color: #fff;
+    }
+    .bonus-chip-claimed {
+      background: radial-gradient(circle, #d4af53 0%, #8b6a21 100%);
+      border: 2px solid #f7dc8d;
+      color: #1a1004;
+    }
+    .bonus-chip-locked {
+      background: #1a1213;
+      border: 2px dashed rgba(212, 175, 83, 0.22);
+      color: #7d6f67;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 83, 0.25); border-radius: 99px; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-enter { animation: fadeSlideUp 0.22s ease-out; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2.5 bg-[#120a0b]/90 backdrop-blur-md border-b border-[#d4af53]/15 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2a1718] to-[#120a0b] border border-[#d4af53]/35 flex items-center justify-center shrink-0 shadow-md">
+          <svg class="w-6 h-6 text-[#d4af53]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 16h18" />
+            <path d="M5.5 16l1.7-7.2A2 2 0 0 1 9.15 7.3h5.7a2 2 0 0 1 1.95 1.5L18.5 16" />
+            <path d="M6.8 13.5h10.4" stroke="#b71c28" stroke-width="2" />
+          </svg>
+        </div>
+        <div class="leading-tight truncate">
+          <div class="font-display text-[15px] font-bold tracking-wider text-[#e5c166] truncate">ROMA MAFIA</div>
+          <div class="text-[9px] font-semibold tracking-[0.28em] text-[#9e8f85] uppercase">FAMIGLIA</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="soundToggleBtn" title="Ovoz" class="w-8 h-8 rounded-full bg-[#1b1213] border border-[#d4af53]/25 flex items-center justify-center text-[#d4af53] hover:border-[#d4af53]/60 transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="supportBtn" title="Yordam" class="w-8 h-8 rounded-full bg-[#1b1213] border border-[#d4af53]/25 flex items-center justify-center text-[#d4af53] hover:border-[#d4af53]/60 transition">
+          <i data-lucide="headphones" class="w-4 h-4"></i>
+        </button>
+        <button id="cashPillBtn" class="h-8 px-2.5 rounded-full bg-[#1b1213] border border-[#d4af53]/30 flex items-center gap-1 text-xs font-bold text-[#f4ece4] hover:border-[#d4af53]/60 transition">
+          <span class="text-[#d4af53] font-extrabold">$</span>
+          <span id="headerCash">0</span>
+        </button>
+        <button id="diamondPillBtn" class="h-8 px-2.5 rounded-full bg-[#1b1213] border border-[#d4af53]/30 flex items-center gap-1 text-xs font-bold text-[#f4ece4] hover:border-[#d4af53]/60 transition">
+          <span class="text-[#6ecbff]">💎</span>
+          <span id="headerDiamonds">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="px-3.5 pt-3.5 space-y-3.5"></main>
+
+    <nav class="bottom-nav px-1.5 py-1.5 grid grid-cols-5 gap-1">
+      <button data-tab="asosiy" class="nav-btn active rounded-xl py-2 flex flex-col items-center justify-center gap-1 text-[#9e8f85]">
+        <i data-lucide="folder" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold tracking-wider">ASOSIY</span>
+      </button>
+      <button data-tab="dokon" class="nav-btn rounded-xl py-2 flex flex-col items-center justify-center gap-1 text-[#9e8f85]">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold tracking-wider">DO'KON</span>
+      </button>
+      <button data-tab="geroy" class="nav-btn rounded-xl py-2 flex flex-col items-center justify-center gap-1 text-[#9e8f85]">
+        <i data-lucide="crosshair" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold tracking-wider">GEROY</span>
+      </button>
+      <button data-tab="top" class="nav-btn rounded-xl py-2 flex flex-col items-center justify-center gap-1 text-[#9e8f85]">
+        <i data-lucide="crown" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold tracking-wider">TOP</span>
+      </button>
+      <button data-tab="menyu" class="nav-btn rounded-xl py-2 flex flex-col items-center justify-center gap-1 text-[#9e8f85]">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold tracking-wider">MENYU</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalBox" class="w-full max-w-[430px] max-h-[88vh] bg-[#140c0d] border border-[#d4af53]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#d4af53]/15 flex items-center justify-between bg-[#1a0f11]">
+        <h3 id="modalTitle" class="font-display text-base font-bold text-[#e5c166] tracking-wide"></h3>
+        <button id="modalCloseBtn" class="w-8 h-8 rounded-lg bg-[#241618] text-[#9e8f85] hover:text-white flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 overflow-y-auto space-y-3.5 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-[400px] space-y-2 pointer-events-none"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#120a0b');
+        tg.setBackgroundColor('#0b0708');
+      } catch (e) {}
+    }
+
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    const defaultPlayerName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || tgUser.username || 'Don Knyaz'
+      : 'Don Knyaz';
+    const defaultProfileId = tgUser && tgUser.id ? tgUser.id : 7131;
+
+    const STORAGE_KEY = `roma_mafia_famiglia_tg_${defaultProfileId}_v3`;
+
+    const DEFAULT_STATE = {
+      activeTab: 'asosiy',
+      shopSubTab: 'buyumlar',
+      topSubTab: 'daraja',
+      playerName: defaultPlayerName,
+      profileId: defaultProfileId,
+      cash: 350,
+      diamonds: 5,
+      xp: 0,
+      level: 1,
+      games: 0,
+      wins: 0,
+      vip: false,
+      dailyDay: 1,
+      dailyClaimedToday: false,
+      soundEnabled: true,
+      activeHeroId: null,
+      ownedHeroes: [],
+      inventory: {},
+      ownedRoles: ['Fuqaro'],
+      ownedNfts: [],
+      joinedEvents: [],
+      chatMessages: [
+        { user: 'PREZDENT | UZ', role: '3 lv', text: "Salom Famiglia! Kim 1v1 shaxmat yoki To'rt qator o'ynaydi?", time: '19:42' },
+        { user: 'Sabina Salimova', role: '2 lv', text: "Men hozir VIP sandiqdan 3 ta olmos yutdim 😍", time: '19:46' },
+        { user: 'RomaBot', role: 'SYSTEM', text: "Bugungi kunlik bonusni olishni unutmang!", time: '19:50', system: true }
+      ]
+    };
+
+    let state = loadState();
+
+    function syncToBot(action, payload = {}) {
+      if (!tg) return;
+      try {
+        tg.sendData(JSON.stringify({
+          type: 'roma_mafia_webapp',
+          action,
+          user_id: state.profileId,
+          player_name: state.playerName,
+          cash: state.cash,
+          diamonds: state.diamonds,
+          level: state.level,
+          xp: state.xp,
+          games: state.games,
+          wins: state.wins,
+          vip: state.vip,
+          ...payload
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'sine', vol = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playCoinSound() {
+      playTone(880, 0.08, 'triangle', 0.09);
+      setTimeout(() => playTone(1318, 0.14, 'triangle', 0.09), 70);
+    }
+
+    function playWinSound() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.14, 'triangle', 0.09), i * 85);
+      });
+    }
+
+    const SHOP_ITEMS = [
+      { id: 'himoya', name: 'Himoya', icon: '🛡️', desc: "Bir marta hayotingizni saqlab qoladi.", price: 100, currency: 'cash' },
+      { id: 'hujjat', name: 'Hujjat', icon: '📁', desc: "Rolingizni tekshirmoqchi bo'lishsa, soxta hujjat yordam beradi.", price: 190, currency: 'cash' },
+      { id: 'osish_himoya', name: 'Osishdan himoya', icon: '⚖️', desc: "Kunduzi osishga hukm qilishsa, bir marta qutqaradi.", price: 1, currency: 'diamond' },
+      { id: 'miltiq', name: 'Miltiq', icon: '🔫', desc: "Don yoki Komissar bo'lsangiz, nishonda himoya bo'lsa ham o'ldirishga yordam beradi.", price: 1, currency: 'diamond' },
+      { id: 'dori_himoya', name: 'Doridan himoya', icon: '💊', desc: "Kezuvchining uyqu doridan saqlaydi!", price: 100, currency: 'cash' },
+      { id: 'maska', name: 'Maska', icon: '🎭', desc: "Daydi sizni tanib qola olmaydi!", price: 100, currency: 'cash' },
+      { id: 'qotil_himoya', name: 'Qotildan himoya', icon: '⛑️', desc: "🔪 Qotildan himoyalaydi. Bir o'yinda bir nechtasini ishlatish mumkin.", price: 2, currency: 'diamond' },
+      { id: 'sirpanish_himoya', name: 'Sirpanishdan himoya', icon: '⛺', desc: "Konchi rolida sirpanib halok bo'lishdan saqlaydi.", price: 300, currency: 'cash' },
+      { id: 'geroy_himoya', name: 'Geroydan himoya', icon: '🔰', desc: "Geroyning har qanday hujumidan omon qolasiz.", price: 5, currency: 'diamond' }
+    ];
+
+    const ROLES_CATALOG = [
+      { id: 'don', name: 'Don', icon: '🎩', team: 'Mafiya', desc: "Mafiya boshlig'i. Kechasi nishonni tanlaydi va hujjatni tekshiradi.", price: 3, currency: 'diamond' },
+      { id: 'komissar', name: 'Komissar Kattani', icon: '🕵️', team: 'Tinch aholi', desc: "Har kecha bir o'yinchini tekshiradi yoki otib tashlaydi.", price: 3, currency: 'diamond' },
+      { id: 'doktor', name: 'Doktor', icon: '🩺', team: 'Tinch aholi', desc: "Tunda tanlangan o'yinchini o'limdan saqlab qoladi.", price: 250, currency: 'cash' },
+      { id: 'qotil', name: 'Qotil', icon: '🔪', team: 'Yakka', desc: "Mustaqil o'yinchi. Har kecha istalgan o'yinchini yo'q qiladi.", price: 4, currency: 'diamond' },
+      { id: 'advokat', name: 'Advokat', icon: '📜', team: 'Mafiya', desc: "Mafiya a'zosini Komissar tekshiruvidan himoya qiladi.", price: 220, currency: 'cash' },
+      { id: 'konchi', name: 'Konchi', icon: '⛏️', team: 'Tinch aholi', desc: "Kechasi olmos qazib topadi, lekin sirpanib ketishi mumkin.", price: 180, currency: 'cash' }
+    ];
+
+    const HEROES_CATALOG = [
+      { id: 'al_capone', name: 'Don Kapone', title: 'Afsonaviy Boshliq', icon: '🎩', atk: 88, def: 82, stealth: 75, ability: "Tunda 15% qo'shimcha himoya va +20% pul mukofoti", price: 450, currency: 'cash' },
+      { id: 'soya', name: 'Soya Qotil', title: 'Tungi Arvoh', icon: '🥷', atk: 95, def: 64, stealth: 96, ability: "Maskasiz ham Daydi nigohidan yashirinadi", price: 4, currency: 'diamond' },
+      { id: 'kattani', name: 'Temir Komissar', title: 'Adolat Qilichi', icon: '🔫', atk: 90, def: 86, stealth: 70, ability: "Soxta hujjatlarni 50% ehtimol bilan fosh qiladi", price: 5, currency: 'diamond' },
+      { id: 'vendetta', name: 'Qizil Qirolicha', title: 'Famiglia Malikasi', icon: '🌹', atk: 82, def: 90, stealth: 88, ability: "Kunduzgi ovoz berishda 1 ta qo'shimcha ovoz", price: 600, currency: 'cash' }
+    ];
+
+    const NFT_CATALOG = [
+      { id: 'nft_fedora', name: 'Oltin Fedora #014', icon: '🎩', rarity: 'Afsonaviy', price: 6, currency: 'diamond', bonus: '+10% XP' },
+      { id: 'nft_ring', name: 'Yoqut Uzuk #089', icon: '💍', rarity: 'Noyob', price: 350, currency: 'cash', bonus: '+5% G'alaba bonusi' },
+      { id: 'nft_tommy', name: 'Retro Thompson #007', icon: '🎻', rarity: 'Epik', price: 8, currency: 'diamond', bonus: 'Maxsus profil ramkasi' },
+      { id: 'nft_cigar', name: 'Kubalik Sigara #211', icon: '🔥', rarity: 'Oddiy', price: 180, currency: 'cash', bonus: 'Chatda oltin belgi' }
+    ];
+
+    const BASE_LEADERBOARD = [
+      { name: 'PREZDENT | UZ', level: 3, wins: 19, wealth: 2450, progress: '10/35', isUser: false },
+      { name: 'таджикуловаگ', level: 2, wins: 14, wealth: 1820, progress: '10/28', isUser: false },
+      { name: 'Isroilova', level: 2, wins: 12, wealth: 1590, progress: '10/25', isUser: false },
+      { name: 'Sabina Salimova', level: 2, wins: 11, wealth: 1340, progress: '10/18', isUser: false },
+      { name: 'хатамова 🦢', level: 2, wins: 9, wealth: 1120, progress: '10/32', isUser: false },
+      { name: 'Bonu', level: 2, wins: 8, wealth: 960, progress: '10/23', isUser: false },
+      { name: 'Bekzod | Maf', level: 1, wins: 5, wealth: 610, progress: '10/14', isUser: false }
+    ];
+
+    const RANKS = [
+      { minLv: 1, name: 'YANGI KELGAN' },
+      { minLv: 2, name: 'KO'CHA ASKAR' },
+      { minLv: 3, name: 'KAPOREJIME' },
+      { minLv: 5, name: 'KONSIGLIERE' },
+      { minLv: 8, name: 'DON FAMIGLIA' }
+    ];
+
+    function getRankName(lv) {
+      let r = RANKS[0].name;
+      for (const item of RANKS) {
+        if (lv >= item.minLv) r = item.name;
+      }
+      return r;
+    }
+
+    function addXp(amount) {
+      state.xp += amount;
+      while (state.xp >= 100) {
+        state.xp -= 100;
+        state.level += 1;
+        showToast(`🎉 Tabriklaymiz! ${state.level}-darajaga ko'tarildingiz!`, 'gold');
+        playWinSound();
+      }
+    }
+
+    function showToast(msg, variant = 'default') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = variant === 'gold'
+        ? 'bg-[#261c0d]/95 border-[#e7c670]/60 text-[#f8e19c]'
+        : variant === 'error'
+          ? 'bg-[#2b0c10]/95 border-[#df3a48]/60 text-[#ffb4ba]'
+          : 'bg-[#1b1113]/95 border-[#d4af53]/40 text-[#f4ece4]';
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border ${colors} shadow-xl text-xs font-semibold flex items-center justify-center text-center backdrop-blur-md transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    function updateHeader() {
+      document.getElementById('headerCash').textContent = state.cash;
+      document.getElementById('headerDiamonds').textContent = state.diamonds;
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.innerHTML = `<i data-lucide="${state.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('active', isAct);
+        if (!isAct) btn.classList.add('text-[#9e8f85]');
+        else btn.classList.remove('text-[#9e8f85]');
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone(540, 0.05);
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderApp();
+      });
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateHeader();
+      showToast(state.soundEnabled ? '🔊 Ovoz yoqildi' : '🔇 Ovoz o'chirildi');
+    });
+
+    document.getElementById('supportBtn').addEventListener('click', () => {
+      playTone(620, 0.05);
+      openModal("Qo'llab-quvvatlash", `
+        <div class="noir-card p-3.5 space-y-2">
+          <div class="font-bold text-[#e5c166]">Roma Mafia Famiglia Yordam Markazi</div>
+          <p class="text-xs text-[#b5a79e] leading-relaxed">O'yin qoidalari, to'lovlar yoki muammolar bo'yicha murojaat qiling. O'yin ichidagi 1v1 o'yinlarda g'alaba qozonib tezroq daraja oshiring!</p>
+        </div>
+        <div class="space-y-2">
+          <button onclick="syncToBot('support_request'); showToast('✅ Operatorga so\'rov yuborildi!'); closeModal();" class="w-full btn-crimson py-2.5 rounded-xl text-xs">Admin bilan bog'lanish</button>
+          <button onclick="resetProgressPrompt()" class="w-full py-2 rounded-xl border border-[#d4af53]/25 text-xs text-[#9e8f85] hover:text-white">Hisobni boshidan boshlash</button>
+        </div>
+      `);
+    });
+
+    window.resetProgressPrompt = function() {
+      state = { ...DEFAULT_STATE, playerName: defaultPlayerName, profileId: defaultProfileId };
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Hisob yangilandi');
+    };
+
+    document.getElementById('cashPillBtn').addEventListener('click', () => {
+      state.activeTab = 'dokon';
+      state.shopSubTab = 'olmos';
+      saveState();
+      renderApp();
+    });
+
+    document.getElementById('diamondPillBtn').addEventListener('click', () => {
+      state.activeTab = 'dokon';
+      state.shopSubTab = 'olmos';
+      saveState();
+      renderApp();
+    });
+
+    function renderApp() {
+      updateHeader();
+      const main = document.getElementById('mainContent');
+      main.className = 'px-3.5 pt-3.5 space-y-3.5 tab-enter';
+
+      if (state.activeTab === 'asosiy') renderAsosiy(main);
+      else if (state.activeTab === 'dokon') renderDokon(main);
+      else if (state.activeTab === 'geroy') renderGeroy(main);
+      else if (state.activeTab === 'top') renderTop(main);
+      else if (state.activeTab === 'menyu') renderMenyu(main);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAsosiy(container) {
+      const winRate = state.games > 0 ? Math.round((state.wins / state.games) * 100) : 0;
+      const ownedCount = Object.values(state.inventory).reduce((a, b) => a + b, 0);
+      const dayAmounts = ['$15', '$20', '$25', '$30', '$40', '$50', '1 💎'];
+      const currentDayReward = dayAmounts[(state.dailyDay - 1) % 7];
+
+      container.innerHTML = `
+        <section class="noir-card p-4 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded bg-[#d4af53] text-[#170f07] text-[10px] font-extrabold tracking-widest">
+              PROFIL № ${state.profileId}
+            </span>
+            <span class="stamp-maxfiy px-2.5 py-0.5 rounded text-[10px] font-extrabold">
+              MAXFIY
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div class="w-20 h-24 rounded-xl bg-gradient-to-b from-[#2b1e1f] to-[#130b0c] border border-[#d4af53]/25 flex flex-col items-center justify-between pt-3 pb-1.5 shrink-0 relative overflow-hidden">
+              <svg class="w-12 h-12 text-[#0b0708]" viewBox="0 0 64 64" fill="currentColor">
+                <ellipse cx="32" cy="24" rx="22" ry="4" fill="#1a1112" stroke="#b71c28" stroke-width="1.5"/>
+                <path d="M18 22 L22 10 Q32 7 42 10 L46 22 Z" fill="#0f090a"/>
+                <path d="M19 20 H45" stroke="#b71c28" stroke-width="2.5"/>
+                <circle cx="32" cy="36" r="10" fill="#090607"/>
+                <path d="M15 58 C15 47 49 47 49 58" fill="#090607"/>
+              </svg>
+              <span class="text-[11px] font-bold text-[#e5c166] tracking-wider">${state.profileId}</span>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base font-bold text-white truncate">${state.playerName}</span>
+                ${state.vip ? '<span class="px-1.5 py-0.5 rounded bg-[#d4af53]/20 border border-[#d4af53]/50 text-[#f1cf78] text-[9px] font-extrabold">VIP</span>' : ''}
+                <button onclick="openEditNameModal()" class="text-[#9e8f85] hover:text-[#e5c166] ml-auto">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="mt-1 flex items-center gap-1.5 text-[11px] font-bold text-[#e5c166] tracking-wider">
+                <span>🎩</span>
+                <span>${getRankName(state.level)}</span>
+              </div>
+              <div class="mt-1 text-xs text-[#9e8f85]">${state.level}-daraja · ${state.xp} XP</div>
+            </div>
+          </div>
+
+          <div class="mt-3.5">
+            <div class="h-1.5 w-full rounded-full bg-[#241819] overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#8f141e] to-[#e5c166] rounded-full transition-all duration-500" style="width: ${state.xp}%"></div>
+            </div>
+            <div class="mt-1.5 flex justify-between text-[11px] text-[#9e8f85] font-medium">
+              <span>${state.xp} / 100 XP</span>
+              <span>${state.level + 1}-daraja</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="noir-card py-3 px-2 text-center">
+            <div class="text-[#d4af53] flex justify-center mb-1"><i data-lucide="layers" class="w-4 h-4"></i></div>
+            <div class="text-xl font-extrabold text-white">${state.games}</div>
+            <div class="text-[10px] font-semibold tracking-wider text-[#9e8f85] uppercase">O'YIN</div>
+          </div>
+          <div class="noir-card py-3 px-2 text-center">
+            <div class="text-[#d4af53] flex justify-center mb-1"><i data-lucide="trophy" class="w-4 h-4"></i></div>
+            <div class="text-xl font-extrabold text-white">${state.wins}</div>
+            <div class="text-[10px] font-semibold tracking-wider text-[#9e8f85] uppercase">G'ALABA</div>
+          </div>
+          <div class="noir-card py-3 px-2 text-center">
+            <div class="text-[#d4af53] flex justify-center mb-1"><i data-lucide="target" class="w-4 h-4"></i></div>
+            <div class="text-xl font-extrabold text-white">${winRate}%</div>
+            <div class="text-[10px] font-semibold tracking-wider text-[#9e8f85] uppercase">G'ALABA %</div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-4 gap-2">
+          <button onclick="openTransferModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5]">O'TKAZMA</span>
+          </button>
+          <button onclick="openAchievementsModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="trophy" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5]">YUTUQLAR</span>
+          </button>
+          <button onclick="openAdviceModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="brain" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5] leading-tight text-center">TAHLIL VA MASLAHAT</span>
+          </button>
+          <button onclick="openLiveStatsModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5] leading-tight text-center">JONLI STATISTIKA</span>
+          </button>
+        </section>
+
+        <button onclick="openInventoryModal()" class="w-full noir-card noir-card-interactive px-3.5 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">🎒</span>
+            <span class="text-xs font-bold text-[#e5c166]">Mening sumkam (Buyumlar va Rollar)</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-[#241618] text-[11px] font-bold text-white">${ownedCount} ta</span>
+        </button>
+
+        <section class="noir-card p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-[#221416] border border-[#d4af53]/30 flex items-center justify-center shrink-0 text-[#d4af53]">
+              <i data-lucide="crown" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white">${state.vip ? "VIP O'yinchi Faol" : "VIP o'yinchi"}</div>
+              <div class="text-xs text-[#9e8f85]">${state.vip ? "Cheksiz sandiq va maxsus bonuslar" : "Sandiqni cheklovsiz oching"}</div>
+            </div>
+          </div>
+          <button onclick="handleVipCardAction()" class="btn-crimson px-3.5 py-2 rounded-xl text-xs shrink-0">
+            ${state.vip ? "Sandiq ochish" : "Sotib olish"}
+          </button>
+        </section>
+
+        <section class="noir-card p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-[#221416] border border-[#d4af53]/30 flex items-center justify-center shrink-0 text-[#d4af53]">
+              <i data-lucide="swords" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white">1v1 o'yinlar</div>
+              <div class="text-xs text-[#9e8f85] leading-snug">Shaxmat, shashka, X-O, to'rt qator — faqat mahorat, tasodif yo'q</div>
+            </div>
+          </div>
+          <button onclick="open1v1HubModal()" class="btn-crimson px-4 py-2 rounded-xl text-xs shrink-0">
+            O'ynash
+          </button>
+        </section>
+
+        <section class="grid grid-cols-4 gap-2">
+          <button onclick="openParamModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="heart" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5]">PARAM</span>
+          </button>
+          <button onclick="openTanishuvModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5]">TANISHUV</span>
+          </button>
+          <button onclick="openMoslikModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="orbit" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5]">MOSLIK</span>
+          </button>
+          <button onclick="openChatModal()" class="noir-card noir-card-interactive py-3 px-1 flex flex-col items-center justify-center gap-1.5">
+            <i data-lucide="message-square" class="w-4 h-4 text-[#d4af53]"></i>
+            <span class="text-[9px] font-bold tracking-wide text-[#e8ded5] text-center leading-tight">UMUMIY CHAT</span>
+          </button>
+        </section>
+
+        <section class="noir-card p-4 text-center space-y-3">
+          <div class="text-[11px] font-bold tracking-[0.22em] text-[#9e8f85]">KUNLIK BONUS · ${state.dailyDay}/30</div>
+          <div>
+            <div class="font-display text-3xl font-extrabold text-[#f4ece4]">${state.dailyDay}-kun</div>
+            <div class="text-sm font-extrabold text-[#e5c166] mt-0.5">${currentDayReward}</div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 pt-1">
+            ${dayAmounts.map((amt, idx) => {
+              const d = idx + 1;
+              const currentCycleDay = ((state.dailyDay - 1) % 7) + 1;
+              let chipClass = 'bonus-chip-locked';
+              if (d < currentCycleDay || (d === currentCycleDay && state.dailyClaimedToday)) chipClass = 'bonus-chip-claimed';
+              else if (d === currentCycleDay) chipClass = 'bonus-chip-active';
+              return `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold ${chipClass}">${d}</div>
+                  <span class="text-[10px] font-semibold text-[#9e8f85]">${amt}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <span class="px-2.5 py-1 rounded-full bg-[#1a1112] border border-[#d4af53]/25 text-[11px] font-semibold text-[#e8ded5]">7-kun · 1 💎</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#1a1112] border border-[#d4af53]/25 text-[11px] font-semibold text-[#e8ded5]">14-kun · 2 💎</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#1a1112] border border-[#d4af53]/25 text-[11px] font-semibold text-[#e8ded5]">21-kun · 3 💎</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#1a1112] border border-[#d4af53]/25 text-[11px] font-semibold text-[#e8ded5]">30-kun · 5 💎</span>
+          </div>
+
+          <button onclick="claimDailyBonus()" class="w-full py-3 rounded-xl text-xs uppercase flex items-center justify-center gap-2 ${state.dailyClaimedToday ? 'bg-[#2a211c] text-[#9e8f85] border border-[#d4af53]/20' : 'btn-gold'}">
+            <i data-lucide="target" class="w-4 h-4"></i>
+            <span>${state.dailyClaimedToday ? 'BUGUNGI BONUS OLINDI (KEYINGI KUNNI OCHISH)' : 'BONUSNI OLISH'}</span>
+          </button>
+
+          <p class="text-[11px] italic text-[#9e8f85] leading-relaxed">
+            Ketma-ket kirsangiz 30 kunlik zanjir: 7, 14, 21 va 30-kunlarda olmos.
+          </p>
+        </section>
+      `;
+    }
+
+    function renderDokon(container) {
+      const sub = state.shopSubTab;
+      let contentHtml = '';
+
+      if (sub === 'buyumlar') {
+        contentHtml = `
+          <div class="grid grid-cols-2 gap-2.5">
+            ${SHOP_ITEMS.map(item => {
+              const qty = state.inventory[item.id] || 0;
+              const priceLabel = item.currency === 'cash' ? `$${item.price}` : `${item.price} 💎`;
+              return `
+                <div class="noir-card p-3.5 flex flex-col justify-between gap-3 relative">
+                  ${qty > 0 ? `<span class="absolute top-2.5 right-2.5 px-1.5 py-0.5 rounded bg-[#d4af53]/20 border border-[#d4af53]/50 text-[10px] font-bold text-[#f1cf78]">x${qty}</span>` : ''}
+                  <div>
+                    <div class="text-2xl mb-2">${item.icon}</div>
+                    <div class="font-bold text-sm text-white">${item.name}</div>
+                    <p class="text-[11px] text-[#9e8f85] mt-1 leading-relaxed">${item.desc}</p>
+                  </div>
+                  <button onclick="buyShopItem('${item.id}')" class="w-full btn-crimson py-2 rounded-xl text-xs">
+                    ${priceLabel}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (sub === 'rollar') {
+        contentHtml = `
+          <div class="space-y-2.5">
+            ${ROLES_CATALOG.map(r => {
+              const owned = state.ownedRoles.includes(r.name);
+              const priceLabel = r.currency === 'cash' ? `$${r.price}` : `${r.price} 💎`;
+              return `
+                <div class="noir-card p-3.5 flex items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-[#221416] border border-[#d4af53]/30 flex items-center justify-center text-2xl shrink-0">${r.icon}</div>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm text-white">${r.name}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#2a1718] text-[#e5c166]">${r.team}</span>
+                      </div>
+                      <p class="text-[11px] text-[#9e8f85] mt-1">${r.desc}</p>
+                    </div>
+                  </div>
+                  <button onclick="buyRole('${r.id}')" class="${owned ? 'bg-[#251a1b] text-[#e5c166] border border-[#d4af53]/30' : 'btn-crimson'} px-3 py-2 rounded-xl text-xs font-bold shrink-0">
+                    ${owned ? 'Olingan ✓' : priceLabel}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (sub === 'olmos') {
+        contentHtml = `
+          <div class="space-y-3">
+            <div class="noir-card p-4 space-y-3">
+              <div class="font-display text-sm font-bold text-[#e5c166]">Dollar ⇄ Olmos Ayirboshlash</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="exchangeCurrency('cashToDia', 100, 1)" class="noir-card noir-card-interactive p-3 text-center space-y-1">
+                  <div class="text-lg">💎 1</div>
+                  <div class="text-xs font-bold text-[#e5c166]">$100 ga olish</div>
+                </button>
+                <button onclick="exchangeCurrency('diaToCash', 1, 90)" class="noir-card noir-card-interactive p-3 text-center space-y-1">
+                  <div class="text-lg">💵 $90</div>
+                  <div class="text-xs font-bold text-[#6ecbff]">1 💎 ga sotish</div>
+                </button>
+              </div>
+            </div>
+            <div class="noir-card p-4 space-y-2.5">
+              <div class="font-bold text-sm text-white">Bepul Olmos Vazifalari</div>
+              <div class="flex items-center justify-between py-2 border-b border-[#d4af53]/10">
+                <div>
+                  <div class="text-xs font-semibold text-white">1v1 O'yinda 1 marta yutish</div>
+                  <div class="text-[11px] text-[#9e8f85]">Mukofot: +1 💎 va +25 XP</div>
+                </div>
+                <button onclick="open1v1HubModal()" class="btn-crimson px-3 py-1.5 rounded-lg text-xs">O'ynash</button>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <div>
+                  <div class="text-xs font-semibold text-white">Kunlik zanjir bonusi</div>
+                  <div class="text-[11px] text-[#9e8f85]">7, 14, 21, 30-kunlarda olmos</div>
+                </div>
+                <button onclick="state.activeTab='asosiy'; renderApp();" class="px-3 py-1.5 rounded-lg border border-[#d4af53]/30 text-xs text-[#e5c166]">Ko'rish</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (sub === 'vip') {
+        contentHtml = `
+          <div class="noir-card p-4 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#e7c670] to-[#9a7322] flex items-center justify-center text-[#191108]">
+                <i data-lucide="crown" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="font-display text-base font-bold text-[#f1cf78]">VIP FAMIGLIA STATUS</div>
+                <div class="text-xs text-[#9e8f85]">Cheksiz sandiq ochish +25% XP va oltin nishon</div>
+              </div>
+            </div>
+            <ul class="space-y-1.5 text-xs text-[#d6cac0]">
+              <li>✓ Har kuni bepul Sirli Sandiq ochish imkoniyati</li>
+              <li>✓ Barcha 1v1 o'yinlarda +20% qo'shimcha yutuq</li>
+              <li>✓ Umumiy chatda VIP toj belgisi</li>
+            </ul>
+            ${state.vip
+              ? `<button onclick="openChestModal()" class="w-full btn-gold py-3 rounded-xl text-xs">🎁 VIP SANDIQNI OCHISH</button>`
+              : `<button onclick="buyVip()" class="w-full btn-crimson py-3 rounded-xl text-xs">VIP SOTIB OLISH (3 💎)</button>`
+            }
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="subtab-bar grid grid-cols-4 gap-1">
+          <button onclick="setShopTab('buyumlar')" class="subtab-btn ${sub === 'buyumlar' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">BUYUMLAR</button>
+          <button onclick="setShopTab('rollar')" class="subtab-btn ${sub === 'rollar' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">ROLLAR</button>
+          <button onclick="setShopTab('olmos')" class="subtab-btn ${sub === 'olmos' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">OLMOS</button>
+          <button onclick="setShopTab('vip')" class="subtab-btn ${sub === 'vip' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">VIP</button>
+        </div>
+        ${contentHtml}
+      `;
+    }
+
+    window.setShopTab = function(tab) {
+      playTone(580, 0.04);
+      state.shopSubTab = tab;
+      saveState();
+      renderApp();
+    };
+
+    function renderGeroy(container) {
+      const hero = HEROES_CATALOG.find(h => h.id === state.activeHeroId);
+
+      if (!hero) {
+        container.innerHTML = `
+          <div class="noir-card px-5 py-12 text-center space-y-3">
+            <div class="text-[#d4af53] flex justify-center animate-float">
+              <i data-lucide="crosshair" class="w-10 h-10"></i>
+            </div>
+            <p class="text-sm text-[#9e8f85] max-w-[260px] mx-auto leading-relaxed">
+              Sizda hali Geroy yo'q. Uni botdagi do'kondan sotib olasiz.
+            </p>
+          </div>
+          <button onclick="openHeroMarketModal()" class="w-full noir-card noir-card-interactive py-3.5 flex items-center justify-center gap-2 text-xs font-extrabold tracking-[0.18em] text-[#e8ded5]">
+            <i data-lucide="gavel" class="w-4 h-4 text-[#d4af53]"></i>
+            <span>GEROY BOZORI</span>
+          </button>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="noir-card p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded bg-[#d4af53]/20 border border-[#d4af53]/40 text-[#f1cf78] text-[10px] font-bold">FAOL GEROY</span>
+              <button onclick="openHeroMarketModal()" class="text-xs text-[#e5c166] underline">Almashtirish</button>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#2f1519] to-[#12090a] border border-[#d4af53]/40 flex items-center justify-center text-4xl shadow-lg">
+                ${hero.icon}
+              </div>
+              <div>
+                <div class="font-display text-lg font-bold text-white">${hero.name}</div>
+                <div class="text-xs text-[#e5c166] font-semibold">${hero.title}</div>
+                <p class="text-[11px] text-[#9e8f85] mt-1">${hero.ability}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-[#1b1113] rounded-xl p-2 border border-[#d4af53]/15">
+                <div class="text-[10px] text-[#9e8f85]">HUJUM</div>
+                <div class="text-base font-extrabold text-[#ff7682]">${hero.atk}</div>
+              </div>
+              <div class="bg-[#1b1113] rounded-xl p-2 border border-[#d4af53]/15">
+                <div class="text-[10px] text-[#9e8f85]">HIMOYA</div>
+                <div class="text-base font-extrabold text-[#e5c166]">${hero.def}</div>
+              </div>
+              <div class="bg-[#1b1113] rounded-xl p-2 border border-[#d4af53]/15">
+                <div class="text-[10px] text-[#9e8f85]">MAHFIZLIK</div>
+                <div class="text-base font-extrabold text-[#6ecbff]">${hero.stealth}</div>
+              </div>
+            </div>
+          </div>
+          <button onclick="openHeroMarketModal()" class="w-full noir-card noir-card-interactive py-3.5 flex items-center justify-center gap-2 text-xs font-extrabold tracking-[0.18em] text-[#e8ded5]">
+            <i data-lucide="gavel" class="w-4 h-4 text-[#d4af53]"></i>
+            <span>GEROY BOZORI</span>
+          </button>
+        `;
+      }
+    }
+
+    function renderTop(container) {
+      const sub = state.topSubTab;
+      const userWealth = state.cash + state.diamonds * 100;
+      const allPlayers = [
+        ...BASE_LEADERBOARD,
+        {
+          name: `${state.playerName} (Siz)`,
+          level: state.level,
+          wins: state.wins,
+          wealth: userWealth,
+          progress: `${state.xp}/100`,
+          isUser: true
+        }
+      ];
+
+      allPlayers.sort((a, b) => {
+        if (sub === 'daraja') return b.level - a.level || b.wins - a.wins;
+        if (sub === 'galaba') return b.wins - a.wins;
+        return b.wealth - a.wealth;
+      });
+
+      const top1 = allPlayers[0];
+      const top2 = allPlayers[1];
+      const top3 = allPlayers[2];
+      const rest = allPlayers.slice(3);
+
+      const metricLabel = (p) => {
+        if (sub === 'daraja') return `${p.level} lv`;
+        if (sub === 'galaba') return `${p.wins} g'alaba`;
+        return `$${p.wealth}`;
+      };
+
+      container.innerHTML = `
+        <div class="subtab-bar grid grid-cols-3 gap-1">
+          <button onclick="setTopTab('daraja')" class="subtab-btn ${sub === 'daraja' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">DARAJA</button>
+          <button onclick="setTopTab('galaba')" class="subtab-btn ${sub === 'galaba' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">G'ALABA</button>
+          <button onclick="setTopTab('boylik')" class="subtab-btn ${sub === 'boylik' ? 'active' : 'text-[#9e8f85]'} py-2 rounded-lg text-[11px] font-bold tracking-wider">BOYLIK</button>
+        </div>
+
+        <section class="grid grid-cols-3 gap-2 items-end pt-4 px-1">
+          <div class="flex flex-col items-center">
+            <div class="w-14 h-14 rounded-full bg-[#1a1112] border-2 border-[#c0c0c0]/70 flex items-center justify-center font-display text-xl font-bold text-white shadow-lg">
+              ${top2.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="mt-2 text-xs font-bold text-white truncate max-w-[100px] text-center">${top2.name}</div>
+            <div class="text-[11px] text-[#e5c166] font-semibold">${metricLabel(top2)}</div>
+            <div class="mt-2 w-full h-16 rounded-t-xl bg-gradient-to-b from-[#231718] to-[#120b0c] border border-[#d4af53]/20 flex items-center justify-center font-display text-xl font-extrabold text-white">2</div>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="text-[#f1cf78] mb-1"><i data-lucide="crown" class="w-5 h-5"></i></div>
+            <div class="w-16 h-16 rounded-full bg-[#241618] border-2 border-[#f1cf78] flex items-center justify-center font-display text-2xl font-bold text-[#f1cf78] shadow-[0_0_20px_rgba(241,207,120,0.3)]">
+              ${top1.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="mt-2 text-xs font-bold text-white truncate max-w-[110px] text-center">${top1.name}</div>
+            <div class="text-[11px] text-[#f1cf78] font-bold">${metricLabel(top1)}</div>
+            <div class="mt-2 w-full h-24 rounded-t-xl bg-gradient-to-b from-[#2d1a1c] to-[#140b0c] border border-[#f1cf78]/35 flex items-center justify-center font-display text-2xl font-extrabold text-[#f1cf78]">1</div>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="w-14 h-14 rounded-full bg-[#1a1112] border-2 border-[#cd7f32]/80 flex items-center justify-center font-display text-xl font-bold text-white shadow-lg">
+              ${top3.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="mt-2 text-xs font-bold text-white truncate max-w-[100px] text-center">${top3.name}</div>
+            <div class="text-[11px] text-[#e5c166] font-semibold">${metricLabel(top3)}</div>
+            <div class="mt-2 w-full h-12 rounded-t-xl bg-gradient-to-b from-[#201415] to-[#120b0c] border border-[#d4af53]/20 flex items-center justify-center font-display text-xl font-extrabold text-[#cd7f32]">3</div>
+          </div>
+        </section>
+
+        <section class="noir-card divide-y divide-[#d4af53]/12 overflow-hidden">
+          ${rest.map((p, idx) => `
+            <div class="px-4 py-3 flex items-center justify-between ${p.isUser ? 'bg-[#8f141e]/20' : ''}">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-5 text-xs font-bold text-[#9e8f85]">${idx + 4}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold ${p.isUser ? 'text-[#f1cf78]' : 'text-white'} truncate">${p.name}</div>
+                  <div class="text-[11px] text-[#9e8f85]">${p.level}-daraja · ${p.progress}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#1b1113] border border-[#d4af53]/25 text-xs font-bold text-white shrink-0">
+                ${metricLabel(p)}
+              </span>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    window.setTopTab = function(tab) {
+      playTone(580, 0.04);
+      state.topSubTab = tab;
+      saveState();
+      renderApp();
+    };
+
+    function renderMenyu(container) {
+      const items = [
+        { icon: 'party-popper', label: 'Tadbirlar', action: 'openEventsModal()' },
+        { icon: 'gem', label: 'NFT bozori', action: 'openNftModal()' },
+        { icon: 'gift', label: "Telegram sovg'alari", action: 'openGiftsModal()' },
+        { icon: 'swords', label: "1v1 o'yinlar", action: 'open1v1HubModal()' },
+        { icon: 'heart', label: 'Param', action: 'openParamModal()' },
+        { icon: 'sparkles', label: 'Tanishuv', action: 'openTanishuvModal()' },
+        { icon: 'orbit', label: 'Moslik', action: 'openMoslikModal()' }
+      ];
+
+      container.innerHTML = `
+        <section class="noir-card divide-y divide-[#d4af53]/12 overflow-hidden">
+          ${items.map(it => `
+            <button onclick="${it.action}" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-[#231517]/70 active:bg-[#2d1a1c] transition text-left">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-full bg-[#1d1213] border border-[#d4af53]/40 flex items-center justify-center text-[#d4af53] shrink-0">
+                  <i data-lucide="${it.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="text-sm font-semibold text-white">${it.label}</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#d4af53]/70"></i>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    window.claimDailyBonus = function() {
+      if (state.dailyClaimedToday) {
+        state.dailyDay = state.dailyDay >= 30 ? 1 : state.dailyDay + 1;
+        state.dailyClaimedToday = false;
+        saveState();
+        renderApp();
+        showToast(`📅 ${state.dailyDay}-kun ochildi! Bonusni olishingiz mumkin.`);
+        return;
+      }
+
+      const rewards = [15, 20, 25, 30, 40, 50, 'diamond'];
+      const r = rewards[(state.dailyDay - 1) % 7];
+      if (r === 'diamond') {
+        const diaBonus = state.dailyDay === 30 ? 5 : state.dailyDay === 21 ? 3 : state.dailyDay === 14 ? 2 : 1;
+        state.diamonds += diaBonus;
+        showToast(`💎 +${diaBonus} Olmos olindi!`, 'gold');
+      } else {
+        state.cash += r;
+        showToast(`💵 +$${r} Kunlik bonus olindi!`, 'gold');
+      }
+      addXp(15);
+      state.dailyClaimedToday = true;
+      saveState();
+      syncToBot('daily_bonus', { day: state.dailyDay });
+      playCoinSound();
+      if (window.confetti) confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+      renderApp();
+    };
+
+    window.buyShopItem = function(id) {
+      const item = SHOP_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      if (item.currency === 'cash') {
+        if (state.cash < item.price) return showToast(`❌ Mablag' yetarli emas ($${item.price} kerak)`, 'error');
+        state.cash -= item.price;
+      } else {
+        if (state.diamonds < item.price) return showToast(`❌ Olmos yetarli emas (${item.price} 💎 kerak)`, 'error');
+        state.diamonds -= item.price;
+      }
+      state.inventory[id] = (state.inventory[id] || 0) + 1;
+      addXp(10);
+      saveState();
+      syncToBot('buy_item', { item_id: id, item_name: item.name });
+      playCoinSound();
+      showToast(`✅ ${item.name} sotib olindi!`, 'gold');
+      renderApp();
+    };
+
+    window.buyRole = function(id) {
+      const role = ROLES_CATALOG.find(r => r.id === id);
+      if (!role || state.ownedRoles.includes(role.name)) return;
+      if (role.currency === 'cash') {
+        if (state.cash < role.price) return showToast(`❌ $${role.price} kerak`, 'error');
+        state.cash -= role.price;
+      } else {
+        if (state.diamonds < role.price) return showToast(`❌ ${role.price} 💎 kerak`, 'error');
+        state.diamonds -= role.price;
+      }
+      state.ownedRoles.push(role.name);
+      addXp(20);
+      saveState();
+      syncToBot('buy_role', { role_id: id, role_name: role.name });
+      playCoinSound();
+      showToast(`🎭 ${role.name} roli ochildi!`, 'gold');
+      renderApp();
+    };
+
+    window.exchangeCurrency = function(dir, cost, gain) {
+      if (dir === 'cashToDia') {
+        if (state.cash < cost) return showToast(`❌ $${cost} kerak`, 'error');
+        state.cash -= cost;
+        state.diamonds += gain;
+        showToast(`💎 +${gain} Olmos olindi!`, 'gold');
+      } else {
+        if (state.diamonds < cost) return showToast(`❌ ${cost} 💎 kerak`, 'error');
+        state.diamonds -= cost;
+        state.cash += gain;
+        showToast(`💵 +$${gain} olindi!`, 'gold');
+      }
+      saveState();
+      syncToBot('exchange', { direction: dir, cost, gain });
+      playCoinSound();
+      renderApp();
+    };
+
+    window.buyVip = function() {
+      if (state.diamonds < 3) return showToast('❌ VIP uchun 3 💎 kerak', 'error');
+      state.diamonds -= 3;
+      state.vip = true;
+      addXp(35);
+      saveState();
+      syncToBot('buy_vip', {});
+      playWinSound();
+      if (window.confetti) confetti({ particleCount: 70, spread: 70 });
+      showToast('👑 VIP O'yinchi statusi faollashtirildi!', 'gold');
+      renderApp();
+    };
+
+    window.handleVipCardAction = function() {
+      if (!state.vip) {
+        state.activeTab = 'dokon';
+        state.shopSubTab = 'vip';
+        saveState();
+        renderApp();
+      } else {
+        openChestModal();
+      }
+    };
+
+    window.openChestModal = function() {
+      openModal('VIP Sirli Sandiq', `
+        <div class="text-center space-y-4 py-2">
+          <div class="text-6xl animate-float">🧰</div>
+          <p class="text-xs text-[#b5a79e]">VIP sandiqni ochib tasodifiy pul, olmos yoki noyob himoya buyumlarini yutib oling!</p>
+          <button onclick="spinChest()" class="w-full btn-gold py-3 rounded-xl text-xs">SANDIQNI OCHISH</button>
+          <div id="chestResult" class="text-sm font-bold text-[#f1cf78]"></div>
+        </div>
+      `);
+    };
+
+    window.spinChest = function() {
+      const roll = Math.random();
+      let msg = '';
+      if (roll < 0.45) {
+        const amt = 60 + Math.floor(Math.random() * 90);
+        state.cash += amt;
+        msg = `🎉 Sandiqdan $${amt} chiqdi!`;
+      } else if (roll < 0.8) {
+        const dia = 1 + Math.floor(Math.random() * 2);
+        state.diamonds += dia;
+        msg = `💎 Ajoyib! +${dia} Olmos topdingiz!`;
+      } else {
+        state.inventory['himoya'] = (state.inventory['himoya'] || 0) + 1;
+        msg = `🛡️ Noyob "Himoya" buyumi chiqdi!`;
+      }
+      addXp(15);
+      saveState();
+      updateHeader();
+      playWinSound();
+      if (window.confetti) confetti({ particleCount: 50, spread: 65 });
+      const el = document.getElementById('chestResult');
+      if (el) el.textContent = msg;
+    };
+
+    window.openHeroMarketModal = function() {
+      openModal('Geroy Bozori', `
+        <div class="space-y-3">
+          ${HEROES_CATALOG.map(h => {
+            const owned = state.ownedHeroes.includes(h.id);
+            const active = state.activeHeroId === h.id;
+            const priceLabel = h.currency === 'cash' ? `$${h.price}` : `${h.price} 💎`;
+            return `
+              <div class="noir-card p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-[#241618] border border-[#d4af53]/30 flex items-center justify-center text-2xl">${h.icon}</div>
+                    <div>
+                      <div class="font-bold text-white">${h.name}</div>
+                      <div class="text-[11px] text-[#e5c166]">${h.title}</div>
+                    </div>
+                  </div>
+                  <button onclick="selectOrBuyHero('${h.id}')" class="${active ? 'bg-[#2a1f15] text-[#f1cf78] border border-[#f1cf78]/40' : 'btn-crimson'} px-3 py-1.5 rounded-xl text-xs font-bold">
+                    ${active ? 'Faol ✓' : owned ? 'Tanlash' : priceLabel}
+                  </button>
+                </div>
+                <p class="text-[11px] text-[#9e8f85]">${h.ability}</p>
+                <div class="flex gap-3 text-[11px] text-[#b5a79e]">
+                  <span>⚔️ ${h.atk}</span>
+                  <span>🛡️ ${h.def}</span>
+                  <span>🕶️ ${h.stealth}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    };
+
+    window.selectOrBuyHero = function(id) {
+      const h = HEROES_CATALOG.find(x => x.id === id);
+      if (!h) return;
+      if (!state.ownedHeroes.includes(id)) {
+        if (h.currency === 'cash') {
+          if (state.cash < h.price) return showToast(`❌ $${h.price} kerak`, 'error');
+          state.cash -= h.price;
+        } else {
+          if (state.diamonds < h.price) return showToast(`❌ ${h.price} 💎 kerak`, 'error');
+          state.diamonds -= h.price;
+        }
+        state.ownedHeroes.push(id);
+        addXp(25);
+        playWinSound();
+        showToast(`🔥 ${h.name} sotib olindi!`, 'gold');
+      } else {
+        playTone(620, 0.06);
+        showToast(`🎩 ${h.name} faollashtirildi!`);
+      }
+      state.activeHeroId = id;
+      saveState();
+      syncToBot('select_hero', { hero_id: id, hero_name: h.name });
+      closeModal();
+      renderApp();
+    };
+
+    window.openEditNameModal = function() {
+      openModal('Ismni tahrirlash', `
+        <div class="space-y-3">
+          <label class="text-xs text-[#9e8f85]">Yangi Mafia taxallusingiz:</label>
+          <input id="newNameInput" type="text" maxlength="20" value="${state.playerName}" class="w-full px-3 py-2.5 rounded-xl bg-[#1b1113] border border-[#d4af53]/30 text-white text-sm outline-none focus:border-[#e5c166]" />
+          <button onclick="savePlayerName()" class="w-full btn-gold py-2.5 rounded-xl text-xs">SAQLASH</button>
+        </div>
+      `);
+    };
+
+    window.savePlayerName = function() {
+      const val = document.getElementById('newNameInput').value.trim();
+      if (!val) return showToast('❌ Ism bo'sh bo'lmasin', 'error');
+      state.playerName = val;
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('✅ Taxallus yangilandi');
+    };
+
+    window.openInventoryModal = function() {
+      const entries = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
+      openModal('Mening Sumkam', `
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-[#e5c166]">Ochilgan rollar (${state.ownedRoles.length})</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${state.ownedRoles.map(r => `<span class="px-2.5 py-1 rounded-lg bg-[#221416] border border-[#d4af53]/25 text-xs text-white">${r}</span>`).join('')}
+          </div>
+          <div class="text-xs font-bold text-[#e5c166] pt-2">Buyumlar</div>
+          ${entries.length === 0
+            ? `<p class="text-xs text-[#9e8f85]">Hozircha buyumlar yo'q. Do'kondan xarid qiling.</p>`
+            : entries.map(([id, qty]) => {
+                const it = SHOP_ITEMS.find(x => x.id === id);
+                return `<div class="noir-card p-2.5 flex items-center justify-between">
+                  <div class="flex items-center gap-2"><span>${it?.icon || '📦'}</span><span class="text-xs font-bold text-white">${it?.name || id}</span></div>
+                  <span class="text-xs font-bold text-[#e5c166]">x${qty}</span>
+                </div>`;
+              }).join('')
+          }
+        </div>
+      `);
+    };
+
+    window.open1v1HubModal = function() {
+      openModal("1v1 O'yinlar — Mahorat Maydoni", `
+        <div class="space-y-2.5">
+          <p class="text-xs text-[#9e8f85]">G'alaba qozonib naqd pul, XP va TOP reytingda ko'tariling!</p>
+          <button onclick="startXO()" class="w-full noir-card noir-card-interactive p-3.5 flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">❌⭕</span>
+              <div>
+                <div class="font-bold text-white">X - O (Krestik-Nolik)</div>
+                <div class="text-[11px] text-[#9e8f85]">Tikish: $25 · Yutuq: $50 + 20 XP</div>
+              </div>
+            </div>
+            <span class="btn-crimson px-3 py-1.5 rounded-lg text-xs">O'ynash</span>
+          </button>
+
+          <button onclick="startConnect4()" class="w-full noir-card noir-card-interactive p-3.5 flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🔴🟡</span>
+              <div>
+                <div class="font-bold text-white">To'rt Qator (Connect 4)</div>
+                <div class="text-[11px] text-[#9e8f85]">Tikish: $50 · Yutuq: $110 + 35 XP</div>
+              </div>
+            </div>
+            <span class="btn-crimson px-3 py-1.5 rounded-lg text-xs">O'ynash</span>
+          </button>
+
+          <button onclick="startMafiaDice()" class="w-full noir-card noir-card-interactive p-3.5 flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🎲</span>
+              <div>
+                <div class="font-bold text-white">Mafia Zar Dueli</div>
+                <div class="text-[11px] text-[#9e8f85]">Tikish: $30 · Yutuq: $65 + 25 XP</div>
+              </div>
+            </div>
+            <span class="btn-crimson px-3 py-1.5 rounded-lg text-xs">O'ynash</span>
+          </button>
+        </div>
+      `);
+    };
+
+    let xoBoard = [];
+    let xoOver = false;
+    window.startXO = function() {
+      if (state.cash < 25) return showToast('❌ Kamida $25 kerak', 'error');
+      state.cash -= 25;
+      saveState();
+      updateHeader();
+      xoBoard = Array(9).fill('');
+      xoOver = false;
+      renderXO();
+    };
+
+    function renderXO(statusText = "Sizning yurishingiz (❌)") {
+      openModal("X - O (1v1)", `
+        <div class="text-center space-y-3">
+          <div id="xoStatus" class="text-xs font-bold text-[#e5c166]">${statusText}</div>
+          <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto">
+            ${xoBoard.map((cell, i) => `
+              <button onclick="xoMove(${i})" class="h-20 rounded-xl bg-[#1d1213] border border-[#d4af53]/25 text-3xl font-extrabold flex items-center justify-center hover:border-[#e5c166] transition">
+                ${cell === 'X' ? '<span class="text-[#ff5765]">✕</span>' : cell === 'O' ? '<span class="text-[#f1cf78]">◯</span>' : ''}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="open1v1HubModal()" class="flex-1 py-2 rounded-xl border border-[#d4af53]/25 text-xs text-[#9e8f85]">Orqaga</button>
+            <button onclick="startXO()" class="flex-1 btn-crimson py-2 rounded-xl text-xs">Qayta ($25)</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function checkXOWin(b, p) {
+      const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      return lines.some(l => l.every(idx => b[idx] === p));
+    }
+
+    window.xoMove = function(idx) {
+      if (xoOver || xoBoard[idx]) return;
+      xoBoard[idx] = 'X';
+      playTone(620, 0.05);
+      if (checkXOWin(xoBoard, 'X')) {
+        xoOver = true;
+        state.games += 1; state.wins += 1; state.cash += 50; addXp(20);
+        saveState(); updateHeader(); playWinSound();
+        if (window.confetti) confetti({ particleCount: 40, spread: 55 });
+        renderXO("🏆 G'ALABA! +$50 va +20 XP!");
+        renderAppIfAsosiy();
+        return;
+      }
+      if (xoBoard.every(c => c)) {
+        xoOver = true;
+        state.games += 1; state.cash += 25; addXp(5);
+        saveState(); updateHeader();
+        renderXO("🤝 Durang! $25 qaytarildi.");
+        renderAppIfAsosiy();
+        return;
+      }
+
+      const empty = xoBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+      let aiPick = empty[Math.floor(Math.random() * empty.length)];
+      for (const i of empty) {
+        const test = [...xoBoard]; test[i] = 'O';
+        if (checkXOWin(test, 'O')) { aiPick = i; break; }
+      }
+      if (!checkXOWin([...xoBoard.slice(0, aiPick), 'O', ...xoBoard.slice(aiPick+1)], 'O')) {
+        for (const i of empty) {
+          const test = [...xoBoard]; test[i] = 'X';
+          if (checkXOWin(test, 'X')) { aiPick = i; break; }
+        }
+      }
+      xoBoard[aiPick] = 'O';
+      if (checkXOWin(xoBoard, 'O')) {
+        xoOver = true;
+        state.games += 1; addXp(5);
+        saveState(); updateHeader();
+        renderXO("💀 Mag'lubiyat! Raqib yutdi (+5 XP).");
+        renderAppIfAsosiy();
+        return;
+      }
+      renderXO("Sizning yurishingiz (❌)");
+    };
+
+    let c4Grid = [];
+    let c4Over = false;
+    window.startConnect4 = function() {
+      if (state.cash < 50) return showToast('❌ Kamida $50 kerak', 'error');
+      state.cash -= 50;
+      saveState(); updateHeader();
+      c4Grid = Array.from({ length: 6 }, () => Array(7).fill(0));
+      c4Over = false;
+      renderConnect4("Sizning yurishingiz (🔴) — ustunni tanlang");
+    };
+
+    function renderConnect4(statusText) {
+      openModal("To'rt Qator (1v1)", `
+        <div class="text-center space-y-3">
+          <div class="text-xs font-bold text-[#e5c166]">${statusText}</div>
+          <div class="bg-[#1b1113] p-2 rounded-2xl border border-[#d4af53]/25 inline-block">
+            <div class="grid grid-cols-7 gap-1.5">
+              ${c4Grid.map((row) => row.map((cell, c) => `
+                <button onclick="c4Drop(${c})" class="w-9 h-9 rounded-full border border-[#d4af53]/20 flex items-center justify-center transition ${
+                  cell === 1 ? 'bg-[#d92638] shadow-[0_0_10px_rgba(217,38,56,0.6)]' :
+                  cell === 2 ? 'bg-[#e5c166] shadow-[0_0_10px_rgba(229,193,102,0.5)]' :
+                  'bg-[#0d0809] hover:bg-[#2a1a1c]'
+                }"></button>
+              `).join('')).join('')}
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="open1v1HubModal()" class="flex-1 py-2 rounded-xl border border-[#d4af53]/25 text-xs text-[#9e8f85]">Orqaga</button>
+            <button onclick="startConnect4()" class="flex-1 btn-crimson py-2 rounded-xl text-xs">Qayta ($50)</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function c4CheckWin(p) {
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+          if (c + 3 < 7 && c4Grid[r][c]===p && c4Grid[r][c+1]===p && c4Grid[r][c+2]===p && c4Grid[r][c+3]===p) return true;
+          if (r + 3 < 6 && c4Grid[r][c]===p && c4Grid[r+1][c]===p && c4Grid[r+2][c]===p && c4Grid[r+3][c]===p) return true;
+          if (r + 3 < 6 && c + 3 < 7 && c4Grid[r][c]===p && c4Grid[r+1][c+1]===p && c4Grid[r+2][c+2]===p && c4Grid[r+3][c+3]===p) return true;
+          if (r - 3 >= 0 && c + 3 < 7 && c4Grid[r][c]===p && c4Grid[r-1][c+1]===p && c4Grid[r-2][c+2]===p && c4Grid[r-3][c+3]===p) return true;
+        }
+      }
+      return false;
+    }
+
+    window.c4Drop = function(col) {
+      if (c4Over) return;
+      let row = -1;
+      for (let r = 5; r >= 0; r--) {
+        if (c4Grid[r][col] === 0) { row = r; break; }
+      }
+      if (row === -1) return;
+      c4Grid[row][col] = 1;
+      playTone(540, 0.05);
+
+      if (c4CheckWin(1)) {
+        c4Over = true;
+        state.games += 1; state.wins += 1; state.cash += 110; addXp(35);
+        saveState(); updateHeader(); playWinSound();
+        if (window.confetti) confetti({ particleCount: 60, spread: 65 });
+        renderConnect4("🏆 G'ALABA! +$110 va +35 XP!");
+        renderAppIfAsosiy();
+        return;
+      }
+
+      const validCols = [0,1,2,3,4,5,6].filter(c => c4Grid[0][c] === 0);
+      if (validCols.length === 0) {
+        c4Over = true;
+        state.games += 1; state.cash += 50;
+        saveState(); updateHeader();
+        renderConnect4("🤝 Durang! $50 qaytarildi.");
+        return;
+      }
+      const aiCol = validCols[Math.floor(Math.random() * validCols.length)];
+      for (let r = 5; r >= 0; r--) {
+        if (c4Grid[r][aiCol] === 0) { c4Grid[r][aiCol] = 2; break; }
+      }
+      if (c4CheckWin(2)) {
+        c4Over = true;
+        state.games += 1; addXp(10);
+        saveState(); updateHeader();
+        renderConnect4("💀 Raqib 4 ta qator qildi! (+10 XP)");
+        renderAppIfAsosiy();
+        return;
+      }
+      renderConnect4("Sizning yurishingiz (🔴)");
+    };
+
+    window.startMafiaDice = function() {
+      openModal("Mafia Zar Dueli", `
+        <div class="text-center space-y-4">
+          <p class="text-xs text-[#9e8f85]">Ikki zar tashlang. Kimning yig'indisi katta bo'lsa o'sha yutadi!</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="noir-card p-3">
+              <div class="text-xs text-[#e5c166] font-bold">SIZ</div>
+              <div id="myDice" class="text-3xl my-2">🎲 🎲</div>
+            </div>
+            <div class="noir-card p-3">
+              <div class="text-xs text-[#9e8f85] font-bold">RAQIB</div>
+              <div id="aiDice" class="text-3xl my-2">🎲 🎲</div>
+            </div>
+          </div>
+          <div id="diceResult" class="text-sm font-bold text-[#f1cf78]">Tikish: $30 · Yutuq: $65</div>
+          <button onclick="rollMafiaDice()" class="w-full btn-gold py-3 rounded-xl text-xs">ZAR TASHLASH ($30)</button>
+        </div>
+      `);
+    };
+
+    window.rollMafiaDice = function() {
+      if (state.cash < 30) return showToast('❌ $30 kerak', 'error');
+      state.cash -= 30;
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      const a1 = 1 + Math.floor(Math.random() * 6);
+      const a2 = 1 + Math.floor(Math.random() * 6);
+      const mySum = d1 + d2;
+      const aiSum = a1 + a2;
+      document.getElementById('myDice').textContent = `${d1} + ${d2} = ${mySum}`;
+      document.getElementById('aiDice').textContent = `${a1} + ${a2} = ${aiSum}`;
+      state.games += 1;
+      if (mySum > aiSum) {
+        state.wins += 1; state.cash += 65; addXp(25);
+        playWinSound();
+        document.getElementById('diceResult').textContent = "🏆 G'ALABA! +$65 va +25 XP!";
+      } else if (mySum === aiSum) {
+        state.cash += 30;
+        document.getElementById('diceResult').textContent = "🤝 Durang! $30 qaytarildi.";
+      } else {
+        addXp(5);
+        playTone(220, 0.15, 'sawtooth');
+        document.getElementById('diceResult').textContent = "💀 Yutqazdingiz (+5 XP)";
+      }
+      saveState(); updateHeader(); renderAppIfAsosiy();
+    };
+
+    function renderAppIfAsosiy() {
+      if (state.activeTab === 'asosiy') renderApp();
+    }
+
+    window.openTransferModal = function() {
+      openModal("O'tkazma", `
+        <div class="space-y-3">
+          <input id="trTarget" type="text" placeholder="Qabul qiluvchi ID (masalan: 4512)" class="w-full px-3 py-2.5 rounded-xl bg-[#1b1113] border border-[#d4af53]/25 text-white text-xs outline-none" />
+          <input id="trAmount" type="number" placeholder="Summa ($)" class="w-full px-3 py-2.5 rounded-xl bg-[#1b1113] border border-[#d4af53]/25 text-white text-xs outline-none" />
+          <button onclick="executeTransfer()" class="w-full btn-crimson py-2.5 rounded-xl text-xs">Yuborish</button>
+        </div>
+      `);
+    };
+
+    window.executeTransfer = function() {
+      const target = document.getElementById('trTarget').value.trim();
+      const amt = parseInt(document.getElementById('trAmount').value, 10);
+      if (!target || isNaN(amt) || amt <= 0) return showToast("❌ ID va to'g'ri summani kiriting", 'error');
+      if (state.cash < amt) return showToast('❌ Mablag' yetarli emas', 'error');
+      state.cash -= amt;
+      saveState(); updateHeader(); closeModal(); renderApp();
+      playCoinSound();
+      showToast(`✅ №${target} ga $${amt} o'tkazildi!`, 'gold');
+    };
+
+    window.openAchievementsModal = function() {
+      const achs = [
+        { title: "Birinchi qadam", desc: "Kunlik bonusni olish", done: state.dailyClaimedToday || state.dailyDay > 1 },
+        { title: "Famiglia jangchisi", desc: "Kamida 1 ta 1v1 o'yinda yutish", done: state.wins >= 1 },
+        { title: "Qurollangan", desc: "Do'kondan kamida 1 ta buyum olish", done: Object.keys(state.inventory).length > 0 },
+        { title: "VIP Elita", desc: "VIP statusini qo'lga kiritish", done: state.vip }
+      ];
+      openModal("Yutuqlar", `
+        <div class="space-y-2.5">
+          ${achs.map(a => `
+            <div class="noir-card p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">${a.title}</div>
+                <div class="text-[11px] text-[#9e8f85]">${a.desc}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${a.done ? 'bg-[#d4af53]/25 text-[#f1cf78]' : 'bg-[#221416] text-[#9e8f85]'}">
+                ${a.done ? 'Bajarildi ✓' : 'Jarayonda'}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.openAdviceModal = function() {
+      const wr = state.games > 0 ? Math.round((state.wins / state.games) * 100) : 0;
+      openModal("Tahlil va Maslahat", `
+        <div class="noir-card p-3.5 space-y-2">
+          <div class="text-xs font-bold text-[#e5c166]">Sizning O'yin Tahlilingiz</div>
+          <p class="text-xs text-[#d6cac0] leading-relaxed">
+            Joriy g'alaba ulushingiz: <b>${wr}%</b>. Tungi hujumlardan omon qolish uchun Do'kondan <b>Himoya ($100)</b> va <b>Hujjat ($190)</b> olib yurish tavsiya etiladi.
+          </p>
+        </div>
+        <div class="noir-card p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-white">Kunning Taktikasi</div>
+          <p class="text-[11px] text-[#9e8f85]">To'rt Qator 1v1 o'yinida markaziy ustunni egallash g'alaba ehtimolini 65% ga oshiradi.</p>
+        </div>
+      `);
+    };
+
+    window.openLiveStatsModal = function() {
+      openModal("Jonli Statistika", `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="noir-card p-3">
+              <div class="text-lg font-extrabold text-[#f1cf78]">1,284</div>
+              <div class="text-[10px] text-[#9e8f85]">ONLAYN O'YINCHILAR</div>
+            </div>
+            <div class="noir-card p-3">
+              <div class="text-lg font-extrabold text-[#6ecbff]">48</div>
+              <div class="text-[10px] text-[#9e8f85]">FAOL STOL</div>
+            </div>
+          </div>
+          <div class="noir-card p-3">
+            <div class="text-xs font-bold text-[#e5c166] mb-2">Haftalik Faollik</div>
+            <div class="relative h-44"><canvas id="statsChart"></canvas></div>
+          </div>
+        </div>
+      `);
+      setTimeout(() => {
+        const ctx = document.getElementById('statsChart');
+        if (ctx && window.Chart) {
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+              datasets: [{
+                label: "O'yinlar",
+                data: [420, 590, 540, 720, 980, 1340, 1284],
+                borderColor: '#d4af53',
+                backgroundColor: 'rgba(212, 175, 83, 0.15)',
+                fill: true,
+                tension: 0.35
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#9e8f85', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#9e8f85', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+              }
+            }
+          });
+        }
+      }, 60);
+    };
+
+    window.openEventsModal = function() {
+      const evs = [
+        { id: 'ev1', title: 'Shanba Mafia Turniri', reward: '50 💎 + $2,000', time: '21:00 Toshkent' },
+        { id: 'ev2', title: 'Ikki Baravar XP Kechasi', reward: '2x XP barcha o'yinlarda', time: 'Bugun faol' }
+      ];
+      openModal("Tadbirlar", `
+        <div class="space-y-2.5">
+          ${evs.map(e => {
+            const joined = state.joinedEvents.includes(e.id);
+            return `
+              <div class="noir-card p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-white text-xs">${e.title}</div>
+                  <div class="text-[11px] text-[#e5c166] mt-0.5">${e.reward}</div>
+                  <div class="text-[10px] text-[#9e8f85]">${e.time}</div>
+                </div>
+                <button onclick="toggleEvent('${e.id}')" class="${joined ? 'bg-[#2a1f15] text-[#f1cf78] border border-[#f1cf78]/40' : 'btn-crimson'} px-3 py-1.5 rounded-lg text-xs font-bold">
+                  ${joined ? "Qo'shildingiz ✓" : 'Qatnashish'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    };
+
+    window.toggleEvent = function(id) {
+      if (!state.joinedEvents.includes(id)) {
+        state.joinedEvents.push(id);
+        showToast('🎉 Tadbirga yozildingiz!', 'gold');
+      } else {
+        state.joinedEvents = state.joinedEvents.filter(x => x !== id);
+      }
+      saveState();
+      openEventsModal();
+    };
+
+    window.openNftModal = function() {
+      openModal("NFT Bozori", `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${NFT_CATALOG.map(n => {
+            const owned = state.ownedNfts.includes(n.id);
+            const priceLabel = n.currency === 'cash' ? `$${n.price}` : `${n.price} 💎`;
+            return `
+              <div class="noir-card p-3 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-3xl mb-1.5">${n.icon}</div>
+                  <div class="text-xs font-bold text-white">${n.name}</div>
+                  <div class="text-[10px] text-[#e5c166]">${n.rarity} · ${n.bonus}</div>
+                </div>
+                <button onclick="buyNft('${n.id}')" class="${owned ? 'bg-[#2a1f15] text-[#f1cf78] border border-[#f1cf78]/40' : 'btn-crimson'} w-full py-1.5 rounded-lg text-xs font-bold">
+                  ${owned ? 'Mulkdor ✓' : priceLabel}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `);
+    };
+
+    window.buyNft = function(id) {
+      const n = NFT_CATALOG.find(x => x.id === id);
+      if (!n || state.ownedNfts.includes(id)) return;
+      if (n.currency === 'cash') {
+        if (state.cash < n.price) return showToast(`❌ $${n.price} kerak`, 'error');
+        state.cash -= n.price;
+      } else {
+        if (state.diamonds < n.price) return showToast(`❌ ${n.price} 💎 kerak`, 'error');
+        state.diamonds -= n.price;
+      }
+      state.ownedNfts.push(id);
+      addXp(30);
+      saveState(); updateHeader(); playWinSound();
+      showToast(`💎 ${n.name} kolleksiyangizga qo'shildi!`, 'gold');
+      openNftModal();
+    };
+
+    window.openGiftsModal = function() {
+      const gifts = [
+        { name: 'Qizil Atirgul', icon: '🌹', price: 25 },
+        { name: 'Oltin Kubok', icon: '🏆', price: 75 },
+        { name: 'Mafia Shlyapasi', icon: '🎩', price: 120 }
+      ];
+      openModal("Telegram Sovg'alari", `
+        <div class="space-y-2.5">
+          ${gifts.map(g => `
+            <div class="noir-card p-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">${g.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-white">${g.name}</div>
+                  <div class="text-[11px] text-[#9e8f85]">Do'stingiz profiliga yuboring</div>
+                </div>
+              </div>
+              <button onclick="sendTgGift('${g.name}', ${g.price})" class="btn-crimson px-3 py-1.5 rounded-lg text-xs">$${g.price}</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.sendTgGift = function(name, price) {
+      if (state.cash < price) return showToast(`❌ $${price} kerak`, 'error');
+      state.cash -= price;
+      addXp(10);
+      saveState(); updateHeader(); playCoinSound();
+      showToast(`🎁 "${name}" sovg'asi yuborildi!`, 'gold');
+    };
+
+    window.openParamModal = function() {
+      openModal("Param (Juftlik)", `
+        <div class="noir-card p-4 text-center space-y-3">
+          <div class="text-4xl">❤️‍🔥</div>
+          <div class="font-bold text-white">Famiglia Juftligi</div>
+          <p class="text-xs text-[#9e8f85]">O'yin ichida yaqin do'stingiz bilan "Param" bog'lang va birga o'ynaganda +15% XP oling.</p>
+          <input id="paramIdInput" type="text" placeholder="Sherik ID raqami..." class="w-full px-3 py-2 rounded-xl bg-[#1b1113] border border-[#d4af53]/25 text-xs text-white outline-none" />
+          <button onclick="showToast('💌 Juftlik taklifi yuborildi!'); closeModal();" class="w-full btn-crimson py-2.5 rounded-xl text-xs">Taklif yuborish</button>
+        </div>
+      `);
+    };
+
+    window.openTanishuvModal = function() {
+      const profiles = [
+        { name: 'Sabina Salimova', lv: 2, bio: 'Komissar rolida o'ynashni yaxshi ko'raman 🔍' },
+        { name: 'PREZDENT | UZ', lv: 3, bio: '1v1 shaxmat va Mafia turnirlari 🏆' }
+      ];
+      openModal("Tanishuv", `
+        <div class="space-y-2.5">
+          ${profiles.map(p => `
+            <div class="noir-card p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-white text-sm">${p.name}</div>
+                <span class="text-[11px] text-[#e5c166] font-bold">${p.lv} lv</span>
+              </div>
+              <p class="text-xs text-[#9e8f85]">${p.bio}</p>
+              <button onclick="showToast('✨ ${p.name} ga salom yuborildi!')" class="w-full btn-crimson py-2 rounded-xl text-xs">Salomlashish</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.openMoslikModal = function() {
+      openModal("Moslik (Astral Tahlil)", `
+        <div class="space-y-3 text-center">
+          <div class="text-4xl">🔮</div>
+          <input id="m1" type="text" placeholder="1-o'yinchi ismi" value="${state.playerName}" class="w-full px-3 py-2 rounded-xl bg-[#1b1113] border border-[#d4af53]/25 text-xs text-white outline-none" />
+          <input id="m2" type="text" placeholder="2-o'yinchi ismi" value="Sabina" class="w-full px-3 py-2 rounded-xl bg-[#1b1113] border border-[#d4af53]/25 text-xs text-white outline-none" />
+          <button onclick="calcMoslik()" class="w-full btn-gold py-2.5 rounded-xl text-xs">MOSLIKNI TEKSHIRISH</button>
+          <div id="moslikRes" class="text-sm font-bold text-[#f1cf78]"></div>
+        </div>
+      `);
+    };
+
+    window.calcMoslik = function() {
+      const a = document.getElementById('m1').value.trim();
+      const b = document.getElementById('m2').value.trim();
+      if (!a || !b) return;
+      const pct = 65 + ((a.length * 7 + b.length * 11) % 35);
+      document.getElementById('moslikRes').textContent = `✨ ${a} & ${b} mosligi: ${pct}% — Ajoyib Mafia tandemi!`;
+      playCoinSound();
+    };
+
+    window.openChatModal = function() {
+      openModal("Umumiy Chat — Famiglia", `
+        <div class="space-y-3">
+          <div id="chatScroll" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            ${state.chatMessages.map(m => `
+              <div class="noir-card p-2.5 ${m.system ? 'border-[#d4af53]/40' : ''}">
+                <div class="flex items-center justify-between text-[10px] mb-0.5">
+                  <span class="font-bold ${m.system ? 'text-[#f1cf78]' : 'text-[#e5c166]'}">${m.user} · ${m.role}</span>
+                  <span class="text-[#9e8f85]">${m.time}</span>
+                </div>
+                <div class="text-xs text-white">${m.text}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Xabar yozing..." class="flex-1 px-3 py-2 rounded-xl bg-[#1b1113] border border-[#d4af53]/30 text-xs text-white outline-none" />
+            <button onclick="sendChatMessage()" class="btn-crimson px-3.5 py-2 rounded-xl text-xs">Yuborish</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.sendChatMessage = function() {
+      const inp = document.getElementById('chatInput');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      state.chatMessages.push({
+        user: state.playerName,
+        role: `${state.level} lv${state.vip ? ' 👑' : ''}`,
+        text: txt,
+        time: hhmm
+      });
+      saveState();
+      playTone(680, 0.05);
+      openChatModal();
+    };
+
+    window.addEventListener('load', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
